@@ -1,0 +1,195 @@
+{
+  "complete": true,
+  "model_id": "CNN1_F2_TRANSFORMER5_FINAL68_seed0",
+  "registration": {
+    "model_id": "CNN1_F2_TRANSFORMER5_FINAL68_seed0",
+    "repository": "hel-fortuny/CM2013_SleepEDF_GroupT1",
+    "model_commit": "c10975593f05ce70442e4ab773df5e93ba4ce673",
+    "expected_score_commit": "7f97660c9b617026acd39655f0f9d4f49bc98de7",
+    "registration_commit_date": "2026-11-27T13:07:28Z",
+    "checkpoint_sha256": {
+      "cnn": "a701d2e60e2d502f6c6ec90ca22b1f4280ac31781ddc32aabd0c778723d27e1a",
+      "fusion": "d4f2d0ff766db81abf7517ecdfbab2c0acd01ef80dbc929eeae5f0c971aad1b4"
+    },
+    "expected_score_sha256": "90b4faf17cca36ea66e2487da8bbf935c472b381b27ae1de76f34198a470408c"
+  },
+  "csv_sha256": "3bca9c0334a037887ae94516f51810b9ff0e5d779251869a48bb210194c94925",
+  "evaluated_at_utc": "2026-11-27T18:34:13.321396+00:00",
+  "scope": "full hold-out recordings, including Wake",
+  "n_subjects": 10,
+  "n_recordings": 20,
+  "n_epochs": 54340,
+  "class_order": [
+    "W",
+    "N1",
+    "N2",
+    "N3",
+    "REM"
+  ],
+  "metrics": {
+    "cohens_kappa": 0.7880398965717137,
+    "macro_f1": 0.7897045625931297,
+    "accuracy": 0.8881854987118145,
+    "balanced_accuracy": 0.8502458539479081
+  },
+  "per_stage": {
+    "W": {
+      "precision": 0.9977366490946596,
+      "recall": 0.9388816995578562,
+      "f1-score": 0.9674148563809101,
+      "support": 37092.0
+    },
+    "N1": {
+      "precision": 0.41319298245614033,
+      "recall": 0.807681755829904,
+      "f1-score": 0.5467038068709378,
+      "support": 3645.0
+    },
+    "N2": {
+      "precision": 0.9039490814407638,
+      "recall": 0.7234313498495022,
+      "f1-score": 0.8036782200501575,
+      "support": 8638.0
+    },
+    "N3": {
+      "precision": 0.6830225711481845,
+      "recall": 0.9741077676696991,
+      "f1-score": 0.8029997115661955,
+      "support": 1429.0
+    },
+    "REM": {
+      "precision": 0.8494047619047619,
+      "recall": 0.8071266968325792,
+      "f1-score": 0.8277262180974478,
+      "support": 3536.0
+    }
+  },
+  "per_subject": [
+    {
+      "group": "SC408",
+      "n": 5430,
+      "accuracy": 0.921731123388582,
+      "cohens_kappa": 0.8489964076489118,
+      "macro_f1": 0.7906221116696454,
+      "balanced_accuracy": 0.8512036439295768
+    },
+    {
+      "group": "SC416",
+      "n": 5371,
+      "accuracy": 0.923105566933532,
+      "cohens_kappa": 0.8535341856989256,
+      "macro_f1": 0.7959870768772082,
+      "balanced_accuracy": 0.8945820528132045
+    },
+    {
+      "group": "SC424",
+      "n": 5410,
+      "accuracy": 0.944177449168207,
+      "cohens_kappa": 0.884864723696337,
+      "macro_f1": 0.7983785446564615,
+      "balanced_accuracy": 0.8900162381386881
+    },
+    {
+      "group": "SC432",
+      "n": 5305,
+      "accuracy": 0.9002827521206409,
+      "cohens_kappa": 0.8129729125967784,
+      "macro_f1": 0.63017769853685,
+      "balanced_accuracy": 0.6467148893797641
+    },
+    {
+      "group": "SC440",
+      "n": 5420,
+      "accuracy": 0.8330258302583026,
+      "cohens_kappa": 0.6813660976282168,
+      "macro_f1": 0.7320322487848003,
+      "balanced_accuracy": 0.8204597130869962
+    },
+    {
+      "group": "SC448",
+      "n": 5760,
+      "accuracy": 0.8732638888888888,
+      "cohens_kappa": 0.7735106946550021,
+      "macro_f1": 0.7546471573629135,
+      "balanced_accuracy": 0.81580483089348
+    },
+    {
+      "group": "SC456",
+      "n": 5502,
+      "accuracy": 0.9051254089422028,
+      "cohens_kappa": 0.8191422866185604,
+      "macro_f1": 0.801117329335612,
+      "balanced_accuracy": 0.861208300355192
+    },
+    {
+      "group": "SC464",
+      "n": 5470,
+      "accuracy": 0.8712979890310786,
+      "cohens_kappa": 0.7317292037152796,
+      "macro_f1": 0.7460314354916416,
+      "balanced_accuracy": 0.8300719679764597
+    },
+    {
+      "group": "SC472",
+      "n": 5088,
+      "accuracy": 0.8702830188679245,
+      "cohens_kappa": 0.7504539541665134,
+      "macro_f1": 0.7702228251867218,
+      "balanced_accuracy": 0.7957225972448683
+    },
+    {
+      "group": "SC480",
+      "n": 5584,
+      "accuracy": 0.8413323782234957,
+      "cohens_kappa": 0.7162708534090201,
+      "macro_f1": 0.6757058560017988,
+      "balanced_accuracy": 0.794467898234144
+    }
+  ],
+  "subject_kappa_spread": {
+    "mean": 0.7872841319833546,
+    "std": 0.06690651628671504,
+    "min": 0.6813660976282168,
+    "max": 0.884864723696337,
+    "n": 10
+  },
+  "confusion_counts": [
+    [
+      34825,
+      2226,
+      8,
+      6,
+      27
+    ],
+    [
+      76,
+      2944,
+      435,
+      9,
+      181
+    ],
+    [
+      2,
+      1461,
+      6249,
+      629,
+      297
+    ],
+    [
+      0,
+      5,
+      31,
+      1392,
+      1
+    ],
+    [
+      1,
+      489,
+      190,
+      2,
+      2854
+    ]
+  ],
+  "inference_rerun": false,
+  "model_refitted": false
+}
