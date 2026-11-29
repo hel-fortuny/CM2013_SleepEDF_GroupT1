@@ -22,6 +22,18 @@ Full-recording evaluation includes long Wake periods. The additional sleep-perio
 
 Read **[RESULTS.md](RESULTS.md)** for the consolidated experiment log, rejected alternatives, comparisons between team members, seed checks, final selection and hold-out audit. The hold-out metrics above are the team's permitted self-evaluation; instructor scoring is separate.
 
+## Files on the main branch
+
+| Item | Location |
+| --- | --- |
+| Final pipeline entry point | [`final_model/capstone_viggy_v2_final.ipynb`](final_model/capstone_viggy_v2_final.ipynb) |
+| Frozen weights, scaler and training records | [`final_model/CNN1_F2_TRANSFORMER5_FINAL68_seed0/`](final_model/CNN1_F2_TRANSFORMER5_FINAL68_seed0/) |
+| Registered expected score | [`EXPECTED_SCORE.md`](EXPECTED_SCORE.md) |
+| Original hold-out submission | [`predictions.csv`](predictions.csv) |
+| Evaluation, confusion matrix and executed notebook | [`evaluation/`](evaluation/) |
+
+The copied files on `main` match the original registered model package and saved evaluation artifacts. The immutable links below preserve the evidence of registration before hold-out prediction.
+
 ## Final model and registration
 
 The following links use immutable commits, so they continue to identify the originally registered files after branch integration:
@@ -58,7 +70,9 @@ CNN training and fusion-head training each use 12 passes, seed 0, batch size 256
 
 ### Required files
 
-The registered notebook resumes the team's original Colab workflow. **It requires the development data, feature caches and saved fold reports; cloning this repository into an empty Drive folder is insufficient.** Raw EDF files and the development cache bundle are stored outside Git. Obtain the original bundle from the team before attempting a full notebook run.
+The registered notebook resumes the team's original Colab workflow. **It requires the development data, feature caches and saved fold reports; cloning this repository into an empty Drive folder is insufficient.** Raw EDF files and the development cache bundle are available in the shared **[CM2013_data folder on Google Drive](https://drive.google.com/drive/folders/13ABLp2VukADePserdlCukJBxLrv86mLI)**.
+
+The folder listing and sample cache, report and EDF entries were accessible without signing in when checked on 29 November 2026. The notebook checks recording counts, feature order, fold assignments and data signatures during setup; this access check is not a checksum audit of every shared data file.
 
 Set `DATA` in Section 1.1 to your own `CM2013_data` folder. Its required contents are:
 
@@ -74,6 +88,16 @@ Set `DATA` in Section 1.1 to your own `CM2013_data` folder. Its required content
 
 For experiment comparisons, also retain the corresponding saved fold predictions, JSON reports and CNN fold checkpoints in `experiments/`. Additional historical experiments have their own caches. Their dependencies and provenance are recorded in `RESULTS.md` and the contributors' notebooks.
 
+### Prepare your own working folder
+
+1. Open the shared Drive folder. Reader access lets you inspect and download the source files.
+2. Download the required `train/`, `cache/viggy/` and `experiments/` contents and place them in a writable `CM2013_data` folder in your own Drive, preserving their relative paths. You can review the saved GitHub results without copying these data.
+3. Copy the four registered final model files into your own `final_models/CNN1_F2_TRANSFORMER5_FINAL68_seed0/` folder, as listed above. The notebook writes development-check reports beside those files, so this working folder needs write access.
+4. In Colab, mount your Drive and set `DATA` in Section 1.1 to that working folder, for example `/content/drive/MyDrive/CM2013_data`.
+5. Follow the development-only reload sequence below, keeping final training and hold-out prediction disabled. The completed hold-out artifacts are already available in this repository.
+
+Useful source folders: [development EDF files](https://drive.google.com/drive/folders/1qIy7y_5UOSzplHNpx4L_m762qlXQl6Hq), [feature caches](https://drive.google.com/drive/folders/17vjhUyFbYMfiJN8aWzr3MygN3-robO2P), and [experiment reports](https://drive.google.com/drive/folders/1E1eHar79t1Z5iVhXq_6pis_szQkOKJr4).
+
 ### Runtime
 
 Use Google Colab with a GPU; the final run used a Tesla T4. Section 1 checks the scientific package versions against the original F2 metadata, fetches the course code at revision `5949b723bbd34d172f072446dfcb802ef54b49f7`, and requests a runtime restart if imported packages conflict with the required versions. Follow that restart instruction before continuing.
@@ -84,11 +108,16 @@ The recorded final training environment was:
 | --- | --- |
 | Python | 3.13.16 |
 | NumPy | 2.1.3 |
+| SciPy | 1.16.3 |
+| pandas | 2.2.3 |
+| Matplotlib | 3.10.0 |
 | scikit-learn | 1.6.1 |
+| MNE | 1.13.2 |
+| imbalanced-learn | 0.14.2 |
 | PyTorch | 2.14.1+cu130 |
 | CUDA / GPU | 13.0 / Tesla T4 |
 
-The two final training JSON files record this environment. The original F2 fold metadata records the feature-extraction packages checked by Section 1. The scaffold `requirements-lock.txt` is not a lock file for the final neural model and does not include its PyTorch dependency. A different package build or hardware setup can affect numerical reproduction; keep the recorded versions and fixed seed when reproducing training.
+The scientific package versions are recorded in the executed notebook's Section 1.3 output; the two final training JSON files record the Python, NumPy, scikit-learn and PyTorch/CUDA versions relevant to their respective training stages. The original F2 fold metadata supplies the feature-extraction versions checked by Section 1. The scaffold `requirements-lock.txt` is not a lock file for the final neural model and does not include its PyTorch dependency. A different package build or hardware setup can affect numerical reproduction; keep the recorded versions and fixed seed when reproducing training.
 
 ### Reload and check the frozen pipeline on development data
 
@@ -100,7 +129,7 @@ The two final training JSON files record this environment. The original F2 fold 
 
 The saved technical checks passed on 2,829 development epochs: recalculated EEG/F2 inputs matched the training inputs, context restarted across gaps, and reloaded checkpoints produced identical predictions. The CSV interface check passed with `labels=None` and columns `record,epoch,label`.
 
-The latest executed notebook also contains Sections 6.6–6.8 for registration verification, the original hold-out prediction and subsequent scoring. The registered notebook ends at Section 6.5. **The completed hold-out run is reviewed through its saved CSV and audit files. Keep hold-out prediction disabled.**
+The [latest executed notebook](evaluation/capstone_viggy_v2_holdout.ipynb) also contains Sections 6.6–6.8 for registration verification, the original hold-out prediction and subsequent scoring. The registered notebook ends at Section 6.5. **The completed hold-out run is reviewed through its saved CSV and audit files. Keep hold-out prediction disabled.**
 
 ### Reproduce development training and comparisons
 
@@ -127,14 +156,14 @@ SHA-256 of the submitted CSV:
 3bca9c0334a037887ae94516f51810b9ff0e5d779251869a48bb210194c94925
 ```
 
-The original saved outputs are in `CM2013_data/submissions/CNN1_F2_TRANSFORMER5_FINAL68_seed0/`:
+The submission CSV is available at the repository root, and its [supporting audit artifacts are in `evaluation/`](evaluation/). Their original Drive location is `CM2013_data/submissions/CNN1_F2_TRANSFORMER5_FINAL68_seed0/`:
 
 | File | Purpose |
 | --- | --- |
-| `predictions.csv` | The original submission predictions. |
-| `holdout_prediction.json` | Prediction-time registration, checkpoint hashes, recording coverage and CSV checksum. Its `metrics_computed: false` describes the prediction phase. |
-| `holdout_evaluation.json` | Subsequent scoring of that saved CSV, with global, stage and participant metrics and the confusion matrix. No inference rerun or model refit. |
-| `holdout_confusion.png` | Row-normalised confusion matrix from those predictions. |
+| [`predictions.csv`](predictions.csv) | The original submission predictions. |
+| [`holdout_prediction.json`](evaluation/holdout_prediction.json) | Prediction-time registration, checkpoint hashes, recording coverage and CSV checksum. Its `metrics_computed: false` describes the prediction phase. |
+| [`holdout_evaluation.json`](evaluation/holdout_evaluation.json) | Subsequent scoring of that saved CSV, with global, stage and participant metrics and the confusion matrix. No inference rerun or model refit. |
+| [`holdout_confusion.png`](evaluation/holdout_confusion.png) | Row-normalised confusion matrix from those predictions. |
 
 The consolidated `RESULTS.md` includes the audited hold-out metrics, counts, checksum and chronology. Evaluate the existing CSV when reviewing results; the hold-out must not be used to choose another model or alter the registered pipeline.
 
