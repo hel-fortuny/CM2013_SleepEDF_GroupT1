@@ -26,7 +26,9 @@ Read **[RESULTS.md](RESULTS.md)** for the consolidated experiment log, rejected 
 
 | Item | Location |
 | --- | --- |
-| Final pipeline entry point | [`final_model/capstone_viggy_v2_final.ipynb`](final_model/capstone_viggy_v2_final.ipynb) |
+| Fresh-session reload entry point | [`notebooks/reload_final_colab.ipynb`](notebooks/reload_final_colab.ipynb) |
+| Original registered research notebook | [`final_model/capstone_viggy_v2_final.ipynb`](final_model/capstone_viggy_v2_final.ipynb) |
+| Reload companion and technical validation | [`tools/reload_final.py`](tools/reload_final.py), [`reproduction/PORTABLE_RELOAD_VALIDATION.json`](reproduction/PORTABLE_RELOAD_VALIDATION.json) |
 | Frozen weights, scaler and training records | [`final_model/CNN1_F2_TRANSFORMER5_FINAL68_seed0/`](final_model/CNN1_F2_TRANSFORMER5_FINAL68_seed0/) |
 | Registered expected score | [`EXPECTED_SCORE.md`](EXPECTED_SCORE.md) |
 | Original hold-out submission | [`predictions.csv`](predictions.csv) |
@@ -48,7 +50,7 @@ The following links use immutable commits, so they continue to identify the orig
 
 The expected-score commit is a direct child of the model commit. Registration took place on 27 November 2026 at 13:07 UTC, before hold-out prediction started at 18:08 UTC. The model, preprocessing, class order and inference rules were fixed before those predictions.
 
-The root `track_sleep_edf.ipynb` and `requirements*.txt` originate from the course scaffold. Use the registered notebook above for the selected final pipeline. The older `final_model/README.md` documents preparation of the registration package; this root README documents the completed project workflow.
+The root `track_sleep_edf.ipynb`, `requirements.txt`, `requirements-real.txt` and `requirements-lock.txt` originate from the course scaffold. [`requirements-final.txt`](requirements-final.txt) records the final pipeline’s eight direct package versions. Use the fresh-session companion below to reload the selected pipeline; the registered research notebook remains unchanged. The older `final_model/README.md` documents preparation of the registration package; this root README documents the completed project workflow.
 
 ## Pipeline stages
 
@@ -66,7 +68,47 @@ EEG enters the CNN in microvolts divided by 100, using the conversion and float3
 
 CNN training and fusion-head training each use 12 passes, seed 0, batch size 256, AdamW with learning rate 0.001 and weight decay 0.0001, and class-weighted cross-entropy. Training class weights are computed from the corresponding training data. No additional HMM or prediction-bridging step is used in the final model.
 
-## Running the registered notebook
+## Recommended fresh-session reload
+
+Open [`notebooks/reload_final_colab.ipynb`](notebooks/reload_final_colab.ipynb) in Colab. This is a technical companion to the original registered notebook. It reads an explicit list of unchanged class/function definitions from that notebook after checking its SHA-256, and reloads the original checkpoints and scaler. It does not execute the original notebook’s training cells.
+
+The companion separates frozen inference from the research notebook’s historical data/cache checks. In particular, EDF modification timestamps and the name of the all-development EEG cache are not inputs to this reload. The original notebook, weights, `EXPECTED_SCORE.md` and `predictions.csv` are preserved.
+
+### Required inputs for this reload
+
+- Clone/download the `main` repository, including its registered notebook, checkpoints, helper sources and saved evaluation artifacts.
+- Install [`requirements-final.txt`](requirements-final.txt). The notebook performs this step and runs model commands in fresh Python subprocesses. The original training used Colab/Tesla T4; CPU is also supported for the technical reload check.
+- For the development check, provide **one actual development PSG EDF and its matching hypnogram**, for example `SC4002E0-PSG.edf` and `SC4002EC-Hypnogram.edf`. The files may sit below your `CM2013_data/train/` folder. Source: [shared development EDF folder](https://drive.google.com/drive/folders/1qIy7y_5UOSzplHNpx4L_m762qlXQl6Hq).
+
+The reload does not need the 133 feature-cache files, historical CNN fold weights or saved fold reports. Those files remain necessary for the separate historical training/comparison workflow described below. Source data may be read-only; the technical report is written separately under Colab’s `/content/reproduction_checks/`.
+
+### Run the companion
+
+1. Run the notebook’s repository/environment setup cell. It clones `main` and installs the recorded direct dependencies.
+2. Run the saved-artifact verification cell. It checks original file hashes, saved CSV coverage and the algebraic consistency of the saved hold-out confusion counts and metrics. It does not read hold-out EDFs or generate predictions.
+3. Mount your Drive, set `DATA_ROOT` to the location of development EDFs, and keep `RECORD="SC4002E0"` or choose another registered development recording. Run the development check. Its default is 64 eligible epochs; use `MAX_EPOCHS=0` to check the complete selected recording.
+4. Confirm `"status": "passed"` and download the newly generated JSON technical report. The predictor receives `labels=None`. This is a reload/interface test, **not a new accuracy estimate** on data that trained the final model.
+
+The same commands can be run from a terminal at the repository root:
+
+```bash
+python -m pip install -r requirements-final.txt
+python tools/reload_final.py verify
+python tools/reload_final.py check-development --data-root /path/to/CM2013_data/train --record SC4002E0 --max-epochs 64 --report /path/to/new_reload_check.json
+```
+
+The report path must be new; existing reports and the protected final-model/evaluation folders are not overwritten. The development command rejects the ten hold-out participant IDs. There is no training command or hold-out prediction command in this companion.
+
+### Validation status
+
+[`PORTABLE_RELOAD_VALIDATION.json`](reproduction/PORTABLE_RELOAD_VALIDATION.json) records the local technical tests: strict checkpoint loading; an end-to-end synthetic EDF with a time gap; equality after changing EDF timestamps; context, padding and future-epoch checks; CSV interface; and protected-output checks. These passed with the recorded scientific package versions and PyTorch 2.14.1+cpu on Python 3.12.14. The original GPU training used Python 3.13.16/PyTorch 2.14.1+cu130.
+
+**A fresh Colab check with an actual development EDF is still pending for this companion.** The older successful checks on 2,829 actual development epochs remain in the unchanged registered/executed notebooks. The local synthetic tests do not reproduce the cohort’s CV performance or the original GPU training. Numerical differences across package builds/hardware remain possible.
+
+## Original research notebook and development dependencies
+
+The following sections document the original research workflow and its training/comparison inputs. Its Section 6.1 retains an old assertion against a timestamp-derived EEG cache filename; a fresh copy of the EDFs can therefore be rejected there. For frozen-model reload, use the companion above rather than renaming caches or bypassing provenance checks in the registered notebook.
+
 
 ### Required files
 
@@ -88,7 +130,7 @@ Set `DATA` in Section 1.1 to your own `CM2013_data` folder. Its required content
 
 For experiment comparisons, also retain the corresponding saved fold predictions, JSON reports and CNN fold checkpoints in `experiments/`. Additional historical experiments have their own caches. Their dependencies and provenance are recorded in `RESULTS.md` and the contributors' notebooks.
 
-### Prepare your own working folder
+### Prepare a separate research working folder
 
 1. Open the shared Drive folder. Reader access lets you inspect and download the source files.
 2. Download the required `train/`, `cache/viggy/` and `experiments/` contents and place them in a writable `CM2013_data` folder in your own Drive, preserving their relative paths. You can review the saved GitHub results without copying these data.
@@ -119,7 +161,7 @@ The recorded final training environment was:
 
 The scientific package versions are recorded in the executed notebook's Section 1.3 output; the two final training JSON files record the Python, NumPy, scikit-learn and PyTorch/CUDA versions relevant to their respective training stages. The original F2 fold metadata supplies the feature-extraction versions checked by Section 1. The scaffold `requirements-lock.txt` is not a lock file for the final neural model and does not include its PyTorch dependency. A different package build or hardware setup can affect numerical reproduction; keep the recorded versions and fixed seed when reproducing training.
 
-### Reload and check the frozen pipeline on development data
+### Original Section 6 reload sequence (historical provenance checks)
 
 1. Open the registered final notebook in Colab and select a GPU runtime.
 2. Mount your Drive and set `DATA` in Section 1.1. Run Section 1 through “session ready” to restore development features, original times and folds.
