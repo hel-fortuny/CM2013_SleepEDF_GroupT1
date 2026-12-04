@@ -28,7 +28,8 @@ Read **[RESULTS.md](RESULTS.md)** for the consolidated experiment log, rejected 
 | --- | --- |
 | Fresh-session reload entry point | [`notebooks/reload_final_colab.ipynb`](notebooks/reload_final_colab.ipynb) |
 | Original registered research notebook | [`final_model/capstone_viggy_v2_final.ipynb`](final_model/capstone_viggy_v2_final.ipynb) |
-| Reload companion and technical validation | [`tools/reload_final.py`](tools/reload_final.py), [`reproduction/PORTABLE_RELOAD_VALIDATION.json`](reproduction/PORTABLE_RELOAD_VALIDATION.json) |
+| Reload helper | [`tools/reload_final.py`](tools/reload_final.py) |
+| Reload validation evidence | [Synthetic checks](reproduction/PORTABLE_RELOAD_VALIDATION.json), [real development recording](reproduction/REAL_DEVELOPMENT_RELOAD_CHECK.json) |
 | Frozen weights, scaler and training records | [`final_model/CNN1_F2_TRANSFORMER5_FINAL68_seed0/`](final_model/CNN1_F2_TRANSFORMER5_FINAL68_seed0/) |
 | Registered expected score | [`EXPECTED_SCORE.md`](EXPECTED_SCORE.md) |
 | Original hold-out submission | [`predictions.csv`](predictions.csv) |
@@ -103,7 +104,9 @@ The report path must be new; existing reports and the protected final-model/eval
 
 [`PORTABLE_RELOAD_VALIDATION.json`](reproduction/PORTABLE_RELOAD_VALIDATION.json) records the local technical tests: strict checkpoint loading; an end-to-end synthetic EDF with a time gap; equality after changing EDF timestamps; context, padding and future-epoch checks; CSV interface; and protected-output checks. These passed with the recorded scientific package versions and PyTorch 2.14.1+cpu on Python 3.12.14. The original GPU training used Python 3.13.16/PyTorch 2.14.1+cu130.
 
-**A fresh Colab check with an actual development EDF is still pending for this companion.** The older successful checks on 2,829 actual development epochs remain in the unchanged registered/executed notebooks. The local synthetic tests do not reproduce the cohort’s CV performance or the original GPU training. Numerical differences across package builds/hardware remain possible.
+[`REAL_DEVELOPMENT_RELOAD_CHECK.json`](reproduction/REAL_DEVELOPMENT_RELOAD_CHECK.json) records a successful CPU check of the reload companion in a fresh Python process on 30 November 2026. It covered all 2,829 eligible epochs of development recording `SC4002E0`. The PSG EDF and hypnogram matched the published dataset checksums. Two independent model reloads gave identical predictions, without supplying reference stage labels to the predictor or using the historical feature caches.
+
+This check verifies frozen inference and the CSV interface on a real recording. It did not train a model, rerun cross-validation or generate new hold-out predictions. A fresh GPU Colab run was outside the scope of this check; numerical results may differ across package builds and hardware.
 
 ## Original research notebook and development dependencies
 
